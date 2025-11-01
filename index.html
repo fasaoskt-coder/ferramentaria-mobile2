@@ -1,0 +1,371 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ferramentaria Inteligente — Vale</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root { --vale-green:#1E6E43; --vale-teal:#3BA99C; --vale-dark:#2F3B3A; --vale-bg:#F4F6F6; --vale-link:#1E6E43; }
+    body { background: var(--vale-bg); color:#1d1d1f; }
+    .vale-header { background: linear-gradient(90deg, var(--vale-green), var(--vale-teal)); color:#fff; }
+    .vale-header .brand { display:flex; align-items:center; gap:.75rem; }
+    .vale-header img.logo { height:28px; width:auto; object-fit:contain; }
+    .app-bar { background:#fff; border-bottom:1px solid #e5e7eb; }
+    .app-title { color: var(--vale-dark); }
+    .card { box-shadow: 0 6px 18px rgba(0,0,0,.06); border:0; }
+    .status-badge { font-size:.75rem; }
+    #reader video, #toolScanReader video { width:100% !important; border-radius:.5rem; }
+    .tool-photo { width:64px; height:64px; object-fit:cover; border-radius:.5rem; }
+    .qr-print { page-break-inside: avoid; display:inline-block; margin:8px; padding:12px; border:1px dashed #cbd5e1; border-radius:8px; text-align:center; background:#fff; }
+    .qr-print small { display:block; color:#4b5563; }
+    a { color: var(--vale-link); }
+    .vale-footer { color:#475569; font-size:.9rem; }
+    .vale-footer a { text-decoration:none; }
+    .sp-page-root .container, .CanvasZone .container { max-width:1140px; }
+    @media print { nav, .vale-footer, .nav-tabs { display:none!important; } .container{ max-width:none; } }
+  </style>
+</head>
+<body>
+  <nav class="vale-header py-2">
+    <div class="container d-flex justify-content-between align-items-center">
+      <div class="brand">
+        <img id="valeLogo" class="logo" alt="Vale" src=""/>
+        <strong id="brandTitle">Vale</strong>
+      </div>
+      <div class="small"><span id="siteTag">Segurança e produtividade em primeiro lugar</span></div>
+    </div>
+  </nav>
+
+  <nav class="app-bar py-2">
+    <div class="container d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge" style="background: var(--vale-green);">MVP</span>
+        <h1 class="h5 mb-0 app-title">Ferramentaria Inteligente</h1>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span id="currentUserBadge" class="badge text-bg-light d-none"></span>
+        <button id="btnLogout" class="btn btn-sm btn-outline-secondary d-none">Sair</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+
+    <!-- LOGIN / CADASTRO -->
+    <section id="authSection" class="row justify-content-center">
+      <div class="col-lg-5">
+        <div class="card p-4">
+          <h5 class="mb-3">Entrar</h5>
+          <div class="mb-2">
+            <label class="form-label">E-mail</label>
+            <input id="loginEmail" class="form-control" type="email" placeholder="voce@vale.com" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Senha</label>
+            <input id="loginPassword" class="form-control" type="password" placeholder="••••••" />
+          </div>
+          <div class="d-grid gap-2">
+            <button id="btnLogin" class="btn btn-success" style="background: var(--vale-green); border-color: var(--vale-green);">Entrar</button>
+            <button id="btnShowSignup" class="btn btn-outline-secondary">Criar conta</button>
+          </div>
+          <div class="alert alert-info mt-3">
+            <div class="fw-semibold">Acesso do Administrador</div>
+            <div>Admin: <code>rafael.souza10@vale.com</code> (senha inicial <code>Vale@2025</code>)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5 d-none" id="signupCard">
+        <div class="card p-4">
+          <h5 class="mb-3">Criar conta</h5>
+          <div class="mb-2">
+            <label class="form-label">Nome</label>
+            <input id="suName" class="form-control" placeholder="Seu nome" />
+          </div>
+          <div class="mb-2">
+            <label class="form-label">E-mail</label>
+            <input id="suEmail" class="form-control" type="email" placeholder="usuario@vale.com" />
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Senha</label>
+            <input id="suPassword" class="form-control" type="password" />
+          </div>
+          <div class="d-grid mt-3">
+            <button id="btnSignup" class="btn btn-primary" style="background: var(--vale-teal); border-color: var(--vale-teal);">Registrar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- APP -->
+    <section id="appSection" class="d-none">
+      <ul class="nav nav-tabs" id="mainTabs" role="tablist">
+        <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabFerramentas" type="button" role="tab">Ferramentas</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabScanner" type="button" role="tab">Scanner QR</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabEmprestimos" type="button" role="tab">Empréstimos</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabAdmin" type="button" role="tab">Administração</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabLog" type="button" role="tab">Log</button></li>
+      </ul>
+
+      <div class="tab-content py-3">
+        <!-- FERRAMENTAS -->
+        <div class="tab-pane fade show active" id="tabFerramentas" role="tabpanel">
+          <div class="d-flex flex-wrap gap-2 mb-3 align-items-end">
+            <div class="flex-grow-1">
+              <label class="form-label">Buscar</label>
+              <input id="searchTools" class="form-control" placeholder="Nome, código ou status" />
+            </div>
+            <div>
+              <label class="form-label">Status</label>
+              <select id="filterStatus" class="form-select">
+                <option value="all">Todos</option>
+                <option value="available">Disponível</option>
+                <option value="loaned">Emprestada</option>
+              </select>
+            </div>
+            <button id="btnNewTool" class="btn btn-success" style="background: var(--vale-green); border-color: var(--vale-green);" data-bs-toggle="modal" data-bs-target="#modalTool">+ Nova ferramenta</button>
+            <button id="btnExport" class="btn btn-outline-secondary">Exportar JSON</button>
+            <label class="btn btn-outline-secondary mb-0">Importar JSON <input id="importJson" type="file" accept="application/json" class="d-none" /></label>
+          </div>
+          <div id="toolsList" class="row g-3"></div>
+        </div>
+
+        <!-- SCANNER -->
+        <div class="tab-pane fade" id="tabScanner" role="tabpanel">
+          <div class="row g-3">
+            <div class="col-lg-6">
+              <div class="card p-3">
+                <h6 class="mb-2">Ler QR code</h6>
+                <div id="reader" class="border rounded" style="min-height:320px;"></div>
+                <div class="form-text mt-2">Conceda acesso à câmera. Em desktop, prefira <b>localhost</b> ou <b>https</b>.</div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="card p-3">
+                <h6 class="mb-2">Resultado</h6>
+                <div id="scanResult" class="text-muted">Aguardando leitura…</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- EMPRÉSTIMOS -->
+        <div class="tab-pane fade" id="tabEmprestimos" role="tabpanel">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="mb-0">Ativos</h6>
+            <div class="form-text">Devolução em até <b>48h</b></div>
+          </div>
+          <div id="loansList" class="list-group"></div>
+        </div>
+
+        <!-- ADMIN -->
+        <div class="tab-pane fade" id="tabAdmin" role="tabpanel">
+          <div class="row g-3">
+            <div class="col-lg-6">
+              <div class="card p-3">
+                <h6>Configurações de Marca</h6>
+                <div class="mb-2"><label class="form-label">URL do logo (SharePoint/Assets)</label><input id="cfgLogo" class="form-control" placeholder="https://.../vale-logo.svg" /></div>
+                <div class="row g-2">
+                  <div class="col-md-6"><label class="form-label">Título da marca</label><input id="cfgBrandTitle" class="form-control" placeholder="Vale" /></div>
+                  <div class="col-md-6"><label class="form-label">Slogan/Tagline</label><input id="cfgTag" class="form-control" placeholder="Segurança e produtividade em primeiro lugar" /></div>
+                </div>
+                <div class="row g-2 mt-1">
+                  <div class="col-md-4"><label class="form-label">Primária</label><input id="cfgPrimary" type="color" class="form-control form-control-color" value="#1E6E43" /></div>
+                  <div class="col-md-4"><label class="form-label">Secundária</label><input id="cfgSecondary" type="color" class="form-control form-control-color" value="#3BA99C" /></div>
+                  <div class="col-md-4"><label class="form-label">Fundo</label><input id="cfgBg" type="color" class="form-control form-control-color" value="#F4F6F6" /></div>
+                </div>
+                <div class="mb-2 mt-2"><label class="form-label">Webhook de e-mail (Power Automate)</label><input id="cfgWebhook" class="form-control" placeholder="https://prod-...logic.azure.com/..." /></div>
+                <div class="d-flex gap-2"><button id="btnSaveSettings" class="btn btn-primary" style="background: var(--vale-teal); border-color: var(--vale-teal);">Salvar</button><button id="btnResetBrand" class="btn btn-outline-secondary">Restaurar padrão</button></div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="card p-3">
+                <h6>Usuários (somente admin)</h6>
+                <div class="d-flex gap-2 mb-2">
+                  <button id="btnNewUser" class="btn btn-sm btn-success" style="background: var(--vale-green); border-color: var(--vale-green);">+ Novo usuário</button>
+                </div>
+                <div id="usersList" class="list-group small"></div>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="card p-3">
+                <h6>Imprimir QR Codes</h6>
+                <div id="qrArea"></div>
+                <div class="d-flex gap-2 mt-2"><button id="btnRenderQRCodes" class="btn btn-outline-primary">Gerar etiquetas</button><button onclick="window.print()" class="btn btn-outline-secondary">Imprimir</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LOG -->
+        <div class="tab-pane fade" id="tabLog" role="tabpanel"><div id="logList" class="list-group small"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="vale-footer border-top py-3">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div>© <span id="year"></span> Vale — Uso interno</div>
+      <div class="d-flex gap-3"><a id="linkPoliticas" href="#" target="_blank" rel="noopener">Políticas</a><a id="linkAjuda" href="#" target="_blank" rel="noopener">Ajuda</a></div>
+    </div>
+  </footer>
+
+  <!-- MODAL FERRAMENTA -->
+  <div class="modal fade" id="modalTool" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title" id="toolModalTitle">Nova ferramenta</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label">Nome</label><input id="toolName" class="form-control" placeholder="Ex.: Chave de boca 24mm" /></div>
+          <div class="col-md-6"><label class="form-label">Código / QR</label>
+            <div class="input-group">
+              <input id="toolCode" class="form-control" placeholder="Ex.: FERR-0001" />
+              <button class="btn btn-outline-secondary" id="btnScanFillCode" type="button" title="Ler QR para preencher"><span class="bi bi-qr-code"></span>Ler QR</button>
+            </div>
+            <div class="form-text">Use o scanner para preencher automaticamente.</div>
+          </div>
+          <div class="col-md-6"><label class="form-label">Foto</label><input id="toolPhoto" type="file" accept="image/*" capture="environment" class="form-control" /><img id="toolPreview" class="mt-2 tool-photo d-none" /></div>
+          <div class="col-md-6"><label class="form-label">Observações</label><input id="toolNotes" class="form-control" placeholder="Marca, estado, etc." /></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button id="btnSaveTool" type="button" class="btn btn-success" style="background: var(--vale-green); border-color: var(--vale-green);">Salvar</button></div>
+    </div></div>
+  </div>
+
+  <!-- MODAL NOVO USUÁRIO -->
+  <div class="modal fade" id="modalUser" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Novo usuário</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <div class="mb-2"><label class="form-label">Nome</label><input id="usrName" class="form-control" placeholder="Nome completo" /></div>
+        <div class="mb-2"><label class="form-label">E-mail</label><input id="usrEmail" type="email" class="form-control" placeholder="usuario@vale.com" /></div>
+        <div class="mb-2"><label class="form-label">Senha inicial</label><input id="usrPass" type="text" class="form-control" value="Vale@2025" /><div class="form-text">O usuário pode alterar depois (no futuro SSO isso some).</div></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button id="btnSaveUser" class="btn btn-primary" style="background: var(--vale-teal); border-color: var(--vale-teal);">Salvar</button></div>
+    </div></div>
+  </div>
+
+  <!-- MODAL SCAN POR FERRAMENTA -->
+  <div class="modal fade" id="modalScanTool" tabindex="-1">
+    <div class="modal-dialog modal-md"><div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Escanear QR da ferramenta</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <div class="small text-muted">Aponte a câmera para o QR da ferramenta <b><span id="scanToolName"></span></b> (<code id="scanToolCode"></code>).</div>
+        <div id="toolScanReader" class="border rounded mt-2" style="min-height:280px;"></div>
+        <div id="toolScanMsg" class="mt-2 small"></div>
+      </div>
+    </div></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    const ADMIN_EMAIL = 'rafael.souza10@vale.com';
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+    const ls = { get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch{return d;}}, set:(k,v)=>localStorage.setItem(k, JSON.stringify(v)) };
+    const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+    const nowIso = () => new Date().toISOString();
+    const fmt = (iso) => new Date(iso).toLocaleString();
+
+    const DB = {
+      users: () => ls.get('fi_users', []), tools: () => ls.get('fi_tools', []), loans: () => ls.get('fi_loans', []), logs: () => ls.get('fi_logs', []), settings: () => ls.get('fi_settings', { webhook:"" }), brand: () => ls.get('fi_brand', { logo:'', title:'Vale', tag:'Segurança e produtividade em primeiro lugar', links:{ politicas:'#', ajuda:'#' }, colors:{ primary:'#1E6E43', secondary:'#3BA99C', bg:'#F4F6F6' } })
+    };
+    function log(event, data={}){ const logs=DB.logs(); logs.unshift({id:uid(), ts:nowIso(), user:session.user?.email||'-', event, data}); ls.set('fi_logs', logs.slice(0,500)); renderLog(); }
+
+    // Session
+    const session = { user:null };
+    const isAdmin = (u) => u && u.email && u.email.toLowerCase()===ADMIN_EMAIL.toLowerCase();
+    function setSessionUser(user){ session.user = user ? {...user, role: isAdmin(user)?'admin':'user'} : null; if(user){ $('#currentUserBadge').textContent = `${session.user.name} (${session.user.role})`; $('#currentUserBadge').classList.remove('d-none'); $('#btnLogout').classList.remove('d-none'); $('#authSection').classList.add('d-none'); $('#appSection').classList.remove('d-none'); applyAdminGuards(); renderAll(); startScanner(); } else { $('#currentUserBadge').classList.add('d-none'); $('#btnLogout').classList.add('d-none'); $('#authSection').classList.remove('d-none'); $('#appSection').classList.add('d-none'); stopScanner(); } }
+    function applyAdminGuards(){ const admin=isAdmin(session.user); $('#btnNewTool').style.display = admin? 'inline-block' : 'none'; $('#btnNewUser').disabled = !admin; $('#btnSaveTool').disabled = !admin; }
+
+    // Seed admin
+    (function seed(){ const users=DB.users(); if(!users.find(u=>u.email && u.email.toLowerCase()===ADMIN_EMAIL.toLowerCase())){ users.push({ id:uid(), name:'Administrador', email:ADMIN_EMAIL, password:'Vale@2025', role:'admin', createdAt: nowIso() }); ls.set('fi_users', users); } })();
+
+    // Auth
+    $('#btnShowSignup').addEventListener('click', ()=> $('#signupCard').classList.toggle('d-none'));
+    $('#btnSignup').addEventListener('click', ()=>{ const name=$('#suName').value.trim(); const email=($('#suEmail').value||'').trim().toLowerCase(); const pass=$('#suPassword').value; if(!name||!email||!pass) return alert('Preencha todos os campos'); if(email===ADMIN_EMAIL.toLowerCase()) return alert('A conta do administrador já existe e não pode ser criada aqui.'); const users=DB.users(); if(users.find(u=>u.email && u.email.toLowerCase()===email)) return alert('E-mail já cadastrado'); users.push({ id:uid(), name, email, password:pass, role:'user', createdAt:nowIso() }); ls.set('fi_users', users); log('usuario_cadastrado_publico',{email}); alert('Cadastro realizado. Você já pode entrar.'); $('#signupCard').classList.add('d-none'); });
+    $('#btnLogin').addEventListener('click', ()=>{ const email=($('#loginEmail').value||'').trim().toLowerCase(); const pass=$('#loginPassword').value; const user=DB.users().find(u=>u.email && u.email.toLowerCase()===email && u.password===pass); if(!user) return alert('Credenciais inválidas'); setSessionUser(user); log('login',{email}); });
+    $('#btnLogout').addEventListener('click', ()=> setSessionUser(null));
+
+    // Users (admin)
+    function renderUsers(){ const list=$('#usersList'); if(!list) return; list.innerHTML=''; const users=DB.users().sort((a,b)=> a.email.localeCompare(b.email)); users.forEach(u=>{ const admin=isAdmin(u); const li=document.createElement('div'); li.className='list-group-item'; li.innerHTML = `<div class="d-flex justify-content-between align-items-center"><div><div class="fw-semibold">${u.name||'-'} ${admin?'<span class="badge bg-success ms-2">admin</span>':''}</div><div class="text-muted">${u.email}</div></div><div class="d-flex gap-2"><button class="btn btn-sm btn-outline-secondary" data-action="reset" data-id="${u.id}" ${admin?'disabled':''}>Resetar senha</button><button class="btn btn-sm btn-outline-danger" data-action="del" data-id="${u.id}" ${admin?'disabled':''}>Excluir</button></div></div>`; list.appendChild(li); }); }
+    $('#usersList').addEventListener('click', (e)=>{ const btn=e.target.closest('button'); if(!btn) return; if(!isAdmin(session.user)) return alert('Apenas o administrador pode gerenciar usuários'); const id=btn.getAttribute('data-id'); const users=DB.users(); const u=users.find(x=>x.id===id); if(!u) return; const action=btn.getAttribute('data-action'); if(action==='reset'){ const nova=prompt('Nova senha para '+u.email+':','Vale@2025'); if(!nova) return; u.password=nova; ls.set('fi_users', users); log('usuario_reset_senha',{email:u.email}); alert('Senha redefinida.'); } else if(action==='del'){ if(isAdmin(u)) return alert('Não é possível excluir o administrador principal.'); if(confirm('Excluir usuário '+u.email+'?')){ ls.set('fi_users', users.filter(x=>x.id!==u.id)); log('usuario_excluido',{email:u.email}); renderUsers(); } } });
+    $('#btnNewUser').addEventListener('click', ()=>{ if(!isAdmin(session.user)) return alert('Apenas o administrador pode criar usuários'); const modal=bootstrap.Modal.getOrCreateInstance('#modalUser'); $('#usrName').value=''; $('#usrEmail').value=''; $('#usrPass').value='Vale@2025'; modal.show(); });
+    $('#btnSaveUser').addEventListener('click', ()=>{ if(!isAdmin(session.user)) return alert('Apenas o administrador pode criar usuários'); const name=$('#usrName').value.trim(); const email=($('#usrEmail').value||'').trim().toLowerCase(); const pass=$('#usrPass').value.trim(); if(!name||!email||!pass) return alert('Preencha nome, e-mail e senha'); if(email===ADMIN_EMAIL.toLowerCase()) return alert('O e-mail do administrador já está cadastrado.'); const users=DB.users(); if(users.find(u=>u.email && u.email.toLowerCase()===email)) return alert('E-mail já cadastrado'); users.push({ id:uid(), name, email, password:pass, role:'user', createdAt:nowIso() }); ls.set('fi_users', users); log('usuario_criado_admin',{email}); bootstrap.Modal.getOrCreateInstance('#modalUser').hide(); renderUsers(); });
+
+    // Tools
+    let editToolId=null;
+    function openToolModal(tool){ if(!isAdmin(session.user)) return alert('Apenas o administrador pode adicionar/editar ferramentas'); editToolId = tool? tool.id : null; $('#toolModalTitle').textContent = tool? 'Editar ferramenta' : 'Nova ferramenta'; $('#toolName').value = tool?.name || ''; $('#toolCode').value = tool?.code || ''; $('#toolNotes').value = tool?.notes || ''; const prev=$('#toolPreview'); if(tool?.photo){ prev.src=tool.photo; prev.classList.remove('d-none'); } else { prev.classList.add('d-none'); } }
+    $('#toolPhoto').addEventListener('change', (e)=>{ const file=e.target.files[0]; if(!file) return; const reader=new FileReader(); reader.onload=()=>{ $('#toolPreview').src=reader.result; $('#toolPreview').classList.remove('d-none'); }; reader.readAsDataURL(file); });
+
+    // Fill code by scanning (from Tool modal)
+    let fillCodeScanner=null;
+    $('#btnScanFillCode').addEventListener('click', ()=>{
+      if(!isAdmin(session.user)) return alert('Apenas o administrador pode usar esta função');
+      try{
+        if(fillCodeScanner){ fillCodeScanner.stop().catch(()=>{}); fillCodeScanner.clear().catch(()=>{}); fillCodeScanner=null; }
+        const tempId='toolScanTemp';
+        const tempBox=document.createElement('div'); tempBox.id=tempId; tempBox.className='border rounded mt-2'; tempBox.style.minHeight='220px';
+        $('#toolCode').closest('.col-md-6').appendChild(tempBox);
+        fillCodeScanner=new Html5Qrcode(tempId);
+        fillCodeScanner.start({ facingMode:'environment' }, { fps:10, qrbox:200 }, (text)=>{ $('#toolCode').value=text; }, (err)=>{});
+      }catch(e){ alert('Não foi possível iniciar a câmera. Use o Scanner QR na aba principal.'); }
+    });
+
+    $('#btnSaveTool').addEventListener('click', ()=>{ if(!isAdmin(session.user)) return alert('Apenas o administrador pode adicionar/editar ferramentas'); const name=$('#toolName').value.trim(); const code=$('#toolCode').value.trim(); const notes=$('#toolNotes').value.trim(); const photo=$('#toolPreview').getAttribute('src')||''; if(!name||!code) return alert('Informe nome e código'); const tools=DB.tools(); if(editToolId){ const t=tools.find(x=>x.id===editToolId); t.name=name; t.code=code; t.notes=notes; if(photo) t.photo=photo; log('ferramenta_editada',{id:t.id,code}); } else { if(tools.some(t=>t.code===code)) return alert('Código já existente'); tools.push({ id:uid(), name, code, notes, photo, status:'available', holder:null, createdAt: nowIso(), updatedAt: nowIso() }); log('ferramenta_criada',{code}); } ls.set('fi_tools', tools); $('#toolName').value=''; $('#toolCode').value=''; $('#toolNotes').value=''; $('#toolPreview').classList.add('d-none'); bootstrap.Modal.getOrCreateInstance('#modalTool').hide(); if(fillCodeScanner){ fillCodeScanner.stop().catch(()=>{}); fillCodeScanner.clear().catch(()=>{}); fillCodeScanner=null; } renderTools(); renderQR(); });
+
+    function renderTools(){ const term=$('#searchTools').value?.trim().toLowerCase()||''; const fStatus=$('#filterStatus').value; const tools=DB.tools().filter(t=>{ const hay=`${t.name} ${t.code} ${t.status}`.toLowerCase(); const okTerm=!term||hay.includes(term); const okStatus=fStatus==='all'||t.status===fStatus; return okTerm && okStatus; }); const container=$('#toolsList'); container.innerHTML=''; if(!tools.length){ container.innerHTML='<div class="text-muted">Nenhuma ferramenta.</div>'; return; } tools.forEach(t=>{ const col=document.createElement('div'); col.className='col-md-6 col-lg-4'; const admin=isAdmin(session.user); col.innerHTML=`
+      <div class=\"card p-3 h-100\" style=\"border-top:4px solid var(--vale-teal);\">\n        <div class=\"d-flex align-items-center gap-3\">\n          <img src=\"${t.photo||'https://via.placeholder.com/64?text=%F0%9F%9B%A0%EF%B8%8F'}\" class=\"tool-photo\" alt=\"foto\" />\n          <div class=\"flex-grow-1\">\n            <div class=\"d-flex justify-content-between align-items-start\">\n              <div>\n                <div class=\"fw-semibold\">${t.name}</div>\n                <div class=\"text-muted small\">${t.code}</div>\n              </div>\n              <span class=\"badge ${t.status==='available' ? 'bg-success' : 'bg-warning text-dark'} status-badge\">${t.status==='available'?'Disponível':'Emprestada'}</span>\n            </div>\n            <div class=\"small text-muted\">${t.notes||''}</div>\n          </div>\n        </div>\n        <div class=\"d-flex flex-wrap gap-2 mt-3\">\n          <button class=\"btn btn-sm btn-outline-primary\" data-action=\"loan\" data-id=\"${t.id}\" style=\"border-color: var(--vale-green); color: var(--vale-green);\">${t.status==='available'?'Emprestar':'Devolver'}</button>\n          <button class=\"btn btn-sm btn-outline-success\" data-action=\"scan\" data-id=\"${t.id}\">Escanear QR</button>\n          <button class=\"btn btn-sm btn-outline-secondary\" data-action=\"edit\" data-id=\"${t.id}\" data-bs-toggle=\"modal\" data-bs-target=\"#modalTool\" ${!admin?'disabled':''}>Editar</button>\n          <button class=\"btn btn-sm btn-outline-danger\" data-action=\"delete\" data-id=\"${t.id}\" ${!admin?'disabled':''}>Excluir</button>\n        </div>\n      </div>`; container.appendChild(col); }); }
+
+    $('#toolsList').addEventListener('click', (e)=>{ const btn=e.target.closest('button'); if(!btn) return; const id=btn.getAttribute('data-id'); const action=btn.getAttribute('data-action'); const tools=DB.tools(); const t=tools.find(x=>x.id===id); if(!t) return; if(action==='edit') return openToolModal(t); if(action==='delete'){ if(!isAdmin(session.user)) return alert('Apenas o administrador pode excluir ferramentas'); if(confirm('Excluir esta ferramenta?')){ const loans=DB.loans(); if(loans.some(l=>l.toolId===id && l.returnedAt==null)) return alert('Não é possível excluir: ferramenta emprestada.'); ls.set('fi_tools', tools.filter(x=>x.id!==id)); log('ferramenta_excluida',{code:t.code}); renderTools(); renderQR(); } } if(action==='loan'){ if(t.status==='available') doLoan(t); else doReturn(t); } if(action==='scan'){ openScanToolModal(t); } });
+
+    $('#searchTools').addEventListener('input', renderTools); $('#filterStatus').addEventListener('change', renderTools);
+
+    // Loans
+    function doLoan(tool){ if(!session.user) return alert('Faça login.'); const tools=DB.tools(); const t=tools.find(x=>x.id===tool.id); if(t.status!=='available') return alert('Já emprestada.'); const loans=DB.loans(); const dueAt=new Date(Date.now()+48*60*60*1000).toISOString(); loans.unshift({ id:uid(), toolId:t.id, toolCode:t.code, toolName:t.name, userId:session.user.id, userEmail:session.user.email, userName:session.user.name, loanedAt:nowIso(), dueAt, returnedAt:null }); ls.set('fi_loans', loans); t.status='loaned'; t.holder=session.user.id; t.updatedAt=nowIso(); ls.set('fi_tools', tools); log('emprestimo_criado',{tool:t.code, para:session.user.email, dueAt}); renderLoans(); renderTools(); triggerWebhook('loan_created', { tool: pick(t,['id','code','name']), user: pick(session.user,['id','name','email']), dueAt, reminderHours:48 }); }
+    function doReturn(tool){ const tools=DB.tools(); const t=tools.find(x=>x.id===tool.id); const loans=DB.loans(); const l=loans.find(x=>x.toolId===t.id && x.returnedAt==null); if(!l) return alert('Empréstimo não encontrado.'); l.returnedAt=nowIso(); ls.set('fi_loans', loans); t.status='available'; t.holder=null; t.updatedAt=nowIso(); ls.set('fi_tools', tools); log('emprestimo_devolvido',{tool:t.code}); renderLoans(); renderTools(); triggerWebhook('loan_returned', { loanId:l.id, tool: pick(t,['id','code','name']), user: pick(session.user,['id','name','email']) }); }
+    function renderLoans(){ const loans=DB.loans().filter(l=>!l.returnedAt); const box=$('#loansList'); box.innerHTML=''; if(!loans.length){ box.innerHTML='<div class="list-group-item">Sem empréstimos ativos.</div>'; return; } loans.forEach(l=>{ const overdue=new Date(l.dueAt) < new Date(); const item=document.createElement('div'); item.className='list-group-item'; item.innerHTML = `<div class="d-flex justify-content-between align-items-center"><div><div class="fw-semibold">${l.toolName} <span class="text-muted small">(${l.toolCode})</span></div><div class="small text-muted">Para: ${l.userName} &lt;${l.userEmail}&gt;</div></div><div class="text-end"><div class="badge ${overdue?'bg-danger':'bg-secondary'}">${overdue?'Atrasado':'Até'} ${fmt(l.dueAt)}</div></div></div>`; box.appendChild(item); }); }
+    setInterval(()=>{ renderLoans(); }, 60*1000);
+
+    // Log
+    function renderLog(){ const logs=DB.logs(); const box=$('#logList'); box.innerHTML=''; logs.forEach(x=>{ const item=document.createElement('div'); item.className='list-group-item'; item.innerHTML=`<div class=\"d-flex justify-content-between\"><div><b>${x.event}</b> — ${JSON.stringify(x.data)}</div><div class=\"text-muted\">${fmt(x.ts)}</div></div>`; box.appendChild(item); }); }
+
+    // Global Scanner (tab)
+    let html5QrcodeScanner=null;
+    function startScanner(){ const el=$('#reader'); if(!el) return; stopScanner(); try{ html5QrcodeScanner=new Html5Qrcode('reader'); Html5Qrcode.getCameras().then(cams=>{ html5QrcodeScanner.start({ facingMode:'environment' }, { fps:10, qrbox:250 }, onScanSuccess, (err)=>{}); }).catch(()=>{ html5QrcodeScanner.start({ facingMode:'environment' }, { fps:10, qrbox:250 }, onScanSuccess, (err)=>{}); }); }catch(e){ console.warn('Scanner error', e); } }
+    function stopScanner(){ if(html5QrcodeScanner){ html5QrcodeScanner.stop().catch(()=>{}); html5QrcodeScanner.clear().catch(()=>{}); html5QrcodeScanner=null; } }
+    function onScanSuccess(decodedText){ $('#scanResult').textContent=decodedText; const toolModal=document.getElementById('modalTool'); const isOpen=toolModal.classList.contains('show'); if(isOpen){ $('#toolCode').value=decodedText; return; } const tools=DB.tools(); const t=tools.find(x=>x.code===decodedText); if(!t){ $('#scanResult').innerHTML=`Código <b>${decodedText}</b> não cadastrado.`; return; } if(t.status==='available'){ doLoan(t); $('#scanResult').innerHTML = `Emprestado: <b>${t.name}</b> (${t.code}) para ${session.user?.name||'?'}.`; } else { doReturn(t); $('#scanResult').innerHTML = `Devolvido: <b>${t.name}</b> (${t.code}).`; } }
+
+    // Per-tool scanner (modal)
+    let toolScanner=null, toolScanningId=null;
+    function openScanToolModal(tool){ toolScanningId = tool.id; $('#scanToolName').textContent = tool.name; $('#scanToolCode').textContent = tool.code; $('#toolScanMsg').textContent=''; const modal=bootstrap.Modal.getOrCreateInstance('#modalScanTool'); modal.show(); startToolScanner(); }
+    function startToolScanner(){ const el=$('#toolScanReader'); if(!el) return; stopToolScanner(); try{ toolScanner = new Html5Qrcode('toolScanReader'); Html5Qrcode.getCameras().then(cams=>{ toolScanner.start({ facingMode:'environment' }, { fps:10, qrbox:220 }, onToolScanSuccess, (err)=>{}); }).catch(()=>{ toolScanner.start({ facingMode:'environment' }, { fps:10, qrbox:220 }, onToolScanSuccess, (err)=>{}); }); }catch(e){ $('#toolScanMsg').innerHTML = '<span class="text-danger">Não foi possível iniciar a câmera. Use a aba Scanner QR.</span>'; }
+    }
+    function stopToolScanner(){ if(toolScanner){ toolScanner.stop().catch(()=>{}); toolScanner.clear().catch(()=>{}); toolScanner=null; } }
+    function onToolScanSuccess(decodedText){ const tools=DB.tools(); const t=tools.find(x=>x.id===toolScanningId); if(!t) return; if(decodedText===t.code){ $('#toolScanMsg').innerHTML = '<span class="text-success">QR correspondente! Processando…</span>'; if(t.status==='available') doLoan(t); else doReturn(t); setTimeout(()=>{ bootstrap.Modal.getOrCreateInstance('#modalScanTool').hide(); }, 600); } else { $('#toolScanMsg').innerHTML = `<span class="text-danger">QR lido não corresponde. Esperado <code>${t.code}</code>, lido <code>${decodedText}</code>.</span>`; }
+    }
+    document.getElementById('modalScanTool').addEventListener('hidden.bs.modal', stopToolScanner);
+
+    // Export/Import, QR print, Settings
+    function pick(obj, keys){ const o={}; keys.forEach(k=>o[k]=obj[k]); return o; }
+    function triggerWebhook(event, payload){ const url=DB.settings().webhook; if(!url) return; fetch(url,{ method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ event, at: nowIso(), ...payload }) }) .then(()=>log('webhook_ok',{event})).catch(()=>log('webhook_erro',{event})); }
+    $('#btnExport').addEventListener('click', ()=>{ const data={ users:DB.users(), tools:DB.tools(), loans:DB.loans(), logs:DB.logs(), settings:DB.settings(), brand:DB.brand() }; const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=`ferramentaria_vale_full_${new Date().toISOString().slice(0,19)}.json`; a.click(); URL.revokeObjectURL(url); });
+    $('#importJson').addEventListener('change', (e)=>{ const file=e.target.files[0]; if(!file) return; const r=new FileReader(); r.onload=()=>{ try{ const obj=JSON.parse(r.result); if(obj.users){ const keepAdmin = DB.users().find(u=>u.email && u.email.toLowerCase()===ADMIN_EMAIL.toLowerCase()); let importedUsers = obj.users; if(!importedUsers.find(u=>u.email && u.email.toLowerCase()===ADMIN_EMAIL.toLowerCase())){ importedUsers.push(keepAdmin || { id:uid(), name:'Administrador', email:ADMIN_EMAIL, password:'Vale@2025', role:'admin', createdAt:nowIso() }); } ls.set('fi_users', importedUsers); } if(obj.tools) ls.set('fi_tools', obj.tools); if(obj.loans) ls.set('fi_loans', obj.loans); if(obj.logs)  ls.set('fi_logs',  obj.logs); if(obj.settings) ls.set('fi_settings', obj.settings); if(obj.brand) ls.set('fi_brand', obj.brand); alert('Importado com sucesso'); applyBrand(); renderAll(); }catch(err){ alert('JSON inválido'); } }; r.readAsText(file); });
+    function renderQR(){ const box=$('#qrArea'); if(!box) return; box.innerHTML=''; DB.tools().forEach(t=>{ const wrap=document.createElement('div'); wrap.className='qr-print'; wrap.innerHTML = `<div id="qr_${t.id}"></div><small>${t.name}</small><small>${t.code}</small>`; box.appendChild(wrap); const qrel=document.getElementById(`qr_${t.id}`); new QRCode(qrel,{ text:t.code, width:96, height:96 }); }); }
+    $('#btnRenderQRCodes')?.addEventListener('click', renderQR);
+    $('#btnSaveSettings').addEventListener('click', ()=>{ const s=DB.settings(); s.webhook=$('#cfgWebhook').value.trim(); ls.set('fi_settings', s); const b=DB.brand(); b.logo=$('#cfgLogo').value.trim(); b.title=$('#cfgBrandTitle').value.trim()||'Vale'; b.tag=$('#cfgTag').value.trim()||'Segurança e produtividade em primeiro lugar'; b.colors.primary=$('#cfgPrimary').value; b.colors.secondary=$('#cfgSecondary').value; b.colors.bg=$('#cfgBg').value; ls.set('fi_brand', b); applyBrand(); alert('Configurações salvas'); });
+    $('#btnResetBrand').addEventListener('click', ()=>{ ls.set('fi_brand', { logo:'', title:'Vale', tag:'Segurança e produtividade em primeiro lugar', links:{ politicas:'#', ajuda:'#' }, colors:{ primary:'#1E6E43', secondary:'#3BA99C', bg:'#F4F6F6' } }); applyBrand(); });
+    function applyBrand(){ const b=DB.brand(); document.documentElement.style.setProperty('--vale-green', b.colors.primary); document.documentElement.style.setProperty('--vale-teal', b.colors.secondary); document.documentElement.style.setProperty('--vale-bg', b.colors.bg); $('#valeLogo').src = b.logo || 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 28\"><rect width=\"120\" height=\"28\" fill=\"white\"/><text x=\"8\" y=\"19\" font-family=\"Segoe UI, Arial\" font-size=\"14\" fill=\"#1E6E43\">Vale</text></svg>`); $('#brandTitle').textContent = b.title||'Vale'; $('#siteTag').textContent = b.tag||''; const links=b.links||{ politicas:'#', ajuda:'#' }; $('#linkPoliticas').href = links.politicas||'#'; $('#linkAjuda').href = links.ajuda||'#'; }
+
+    function renderAll(){ renderTools(); renderLoans(); renderLog(); renderUsers(); $('#cfgWebhook').value = DB.settings().webhook || ''; preloadBrandToForm(); applyAdminGuards(); }
+    function preloadBrandToForm(){ const b=DB.brand(); $('#cfgLogo').value=b.logo||''; $('#cfgBrandTitle').value=b.title||'Vale'; $('#cfgTag').value=b.tag||''; $('#cfgPrimary').value=b.colors?.primary||'#1E6E43'; $('#cfgSecondary').value=b.colors?.secondary||'#3BA99C'; $('#cfgBg').value=b.colors?.bg||'#F4F6F6'; }
+
+    document.addEventListener('DOMContentLoaded', ()=>{ applyBrand(); renderAll(); document.getElementById('year').textContent = new Date().getFullYear(); });
+    document.getElementById('modalTool').addEventListener('hidden.bs.modal', ()=>{ if(fillCodeScanner){ fillCodeScanner.stop().catch(()=>{}); fillCodeScanner.clear().catch(()=>{}); fillCodeScanner=null; } });
+  </script>
+</body>
+</html>
